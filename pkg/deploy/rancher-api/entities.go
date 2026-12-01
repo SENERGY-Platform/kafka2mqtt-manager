@@ -26,9 +26,9 @@ type Request struct {
 }
 
 type LaunchConfig struct {
-	ImageUuid     string            `json:"imageUuid,omitempty"`
-	Environment   map[string]string `json:"environment"`
-	Labels        map[string]string `json:"labels"`
+	ImageUuid   string            `json:"imageUuid,omitempty"`
+	Environment map[string]string `json:"environment"`
+	Labels      map[string]string `json:"labels"`
 }
 
 type ServiceCollection struct {
