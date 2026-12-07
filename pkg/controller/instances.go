@@ -317,6 +317,9 @@ func (this *Controller) getEnv(instance *model.Instance, token string, userId st
 			return nil, errors.New("must not set custom mqtt options with default broker"), http.StatusBadRequest
 		}
 		m["MQTT_BROKER"] = this.config.MqttBroker
+		// The instance refuses internal broker addresses unless told otherwise;
+		// only the platform broker gets this, never a custom one.
+		m["MQTT_BROKER_ALLOW_INTERNAL"] = "true"
 		m["MQTT_USER"] = this.config.MqttUser
 		m["MQTT_PW"] = this.config.MqttPw
 	}
