@@ -1,4 +1,5 @@
 {
+    "wait_for_cluster_routing": "",
     "api_port": "8080",
     "kafka_bootstrap": "127.0.01",
     "mqtt_user": "keycloak-client",

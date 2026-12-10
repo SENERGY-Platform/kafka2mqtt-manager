@@ -58,6 +58,10 @@ type Config struct {
 	StartupEnsureDeployed     bool   `json:"startup_ensure_deployed"`
 	PermissionsV2Url          string `json:"permissions_v2_url"`
 
+	//WaitForClusterRouting is waited before the service starts, so that cluster routing and DNS can settle;
+	//a duration string like "5s". Empty or "-" starts at once.
+	WaitForClusterRouting string `json:"wait_for_cluster_routing"`
+
 	Debug      bool   `json:"debug"`
 	LogHandler string `json:"log_handler"`
 }
