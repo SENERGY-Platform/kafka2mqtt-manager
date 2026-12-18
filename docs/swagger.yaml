@@ -30,6 +30,11 @@ definitions:
       EntityName:
         type: string
       Filter:
+        description: |-
+          Filter selects the messages to forward; its format depends on FilterType:
+          "deviceId" a device id, "import_id" an import id, and "operatorId" an analytics operator
+          output as "<pipeline id>:<operator id>". analytics-flow-engine's pipeline request uses the
+          opposite order, "<operator id>:<pipeline id>", in filterIds.
         type: string
       FilterType:
         type: string

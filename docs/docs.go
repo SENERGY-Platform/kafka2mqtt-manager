@@ -21,11 +21,6 @@ const docTemplate = `{
     "paths": {
         "/instances": {
             "get": {
-                "security": [
-                    {
-                        "Bearer": []
-                    }
-                ],
                 "description": "Provides a list of instances",
                 "produces": [
                     "application/json"
@@ -56,14 +51,14 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "Updates an instance",
                 "consumes": [
                     "application/json"
@@ -102,14 +97,14 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            },
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            },
+            "post": {
                 "description": "Creates an instance",
                 "consumes": [
                     "application/json"
@@ -151,14 +146,14 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Deletes a single instance",
                 "produces": [
                     "application/json"
@@ -197,16 +192,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/instances/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/instances/{id}": {
+            "get": {
                 "description": "Provides a single instance",
                 "produces": [
                     "application/json"
@@ -243,14 +238,14 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            },
-            "delete": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            },
+            "delete": {
                 "description": "Deletes a single instance",
                 "produces": [
                     "application/json"
@@ -284,16 +279,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/accessible/kafka2mqtt": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/accessible/kafka2mqtt": {
+            "get": {
                 "description": "list accessible resource ids",
                 "produces": [
                     "application/json"
@@ -341,16 +336,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/check/kafka2mqtt": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/check/kafka2mqtt": {
+            "get": {
                 "description": "check multiple permissions",
                 "produces": [
                     "application/json"
@@ -393,16 +388,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/check/kafka2mqtt/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/check/kafka2mqtt/{id}": {
+            "get": {
                 "description": "check permission",
                 "produces": [
                     "application/json"
@@ -442,16 +437,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/manage/kafka2mqtt": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/manage/kafka2mqtt": {
+            "get": {
                 "description": "lists resources the user has admin rights to",
                 "produces": [
                     "application/json"
@@ -496,16 +491,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/manage/kafka2mqtt/{id}": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/manage/kafka2mqtt/{id}": {
+            "get": {
                 "description": "get resource, requesting user must have admin right  on the resource",
                 "produces": [
                     "application/json"
@@ -542,14 +537,14 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            },
-            "put": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            },
+            "put": {
                 "description": "get resource rights, requesting user must have admin right",
                 "consumes": [
                     "application/json"
@@ -604,16 +599,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/permissions/kafka2mqtt": {
-            "get": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/permissions/kafka2mqtt": {
+            "get": {
                 "description": "list the computed permissions to resources of the given topic (kafka2mqtt) and ids, group and user permissions are merged, unknown ids will get entries in the result",
                 "produces": [
                     "application/json"
@@ -650,16 +645,16 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
-            }
-        },
-        "/permissions/query/permissions/kafka2mqtt": {
-            "post": {
+                },
                 "security": [
                     {
                         "Bearer": []
                     }
-                ],
+                ]
+            }
+        },
+        "/permissions/query/permissions/kafka2mqtt": {
+            "post": {
                 "description": "list the computed permissions to resources of the given topic (kafka2mqtt) and ids, group and user permissions are merged, unknown ids will get entries in the result",
                 "produces": [
                     "application/json"
@@ -701,7 +696,12 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
             }
         }
     },
@@ -760,6 +760,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "Filter": {
+                    "description": "Filter selects the messages to forward; its format depends on FilterType:\n\"deviceId\" a device id, \"import_id\" an import id, and \"operatorId\" an analytics operator\noutput as \"\u003cpipeline id\u003e:\u003coperator id\u003e\". analytics-flow-engine's pipeline request uses the\nopposite order, \"\u003coperator id\u003e:\u003cpipeline id\u003e\", in filterIds.",
                     "type": "string"
                 },
                 "FilterType": {
