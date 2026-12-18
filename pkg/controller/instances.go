@@ -22,6 +22,7 @@ import (
 	"github.com/SENERGY-Platform/permissions-v2/pkg/client"
 
 	"github.com/SENERGY-Platform/go-service-base/struct-logger/attributes"
+	"github.com/SENERGY-Platform/kafka2mqtt-manager/pkg/config"
 	_log "github.com/SENERGY-Platform/kafka2mqtt-manager/pkg/log"
 	"github.com/SENERGY-Platform/kafka2mqtt-manager/pkg/model"
 	"github.com/SENERGY-Platform/kafka2mqtt-manager/pkg/util"
@@ -267,6 +268,9 @@ func (this *Controller) getEnv(instance *model.Instance, token string, userId st
 		}
 		m["FILTER_QUERY"] += "device_id==\"" + instance.Filter + "\""
 	case filterOperator:
+		// Filter is "<pipeline id>:<operator id>". analytics-flow-engine's pipeline request lists the
+		// same output in filterIds as "<operator id>:<pipeline id>", and stored data holds both orders,
+		// so a swapped value is detected below instead of the format being changed.
 		parts := strings.Split(instance.Filter, ":")
 		if len(parts) != 2 {
 			return m, errors.New("filterType is operatorId, but filter has not exactly two parts"), http.StatusBadRequest
@@ -277,7 +281,20 @@ func (this *Controller) getEnv(instance *model.Instance, token string, userId st
 				return nil, err, http.StatusInternalServerError
 			}
 			if !ok {
-				return nil, errors.New("filtered pipeline not found"), http.StatusNotFound
+				// Only on this failure path, so a correct filter costs no extra request. Without
+				// verification, at startup or with verify_input off, a swapped filter goes through unchanged.
+				if !this.isSwappedOperatorFilter(parts, token, userId) {
+					return nil, errors.New("filtered pipeline not found"), http.StatusNotFound
+				}
+				received := instance.Filter
+				corrected := parts[1] + ":" + parts[0]
+				if this.config.SwappedFilterIdHandling != config.SwappedFilterIdHandlingCorrect {
+					_log.Logger.Warn("swapped operator filter rejected", "instance_id", instance.Id, "user_id", userId, "filter", received, "handling", config.SwappedFilterIdHandlingReject)
+					return nil, fmt.Errorf("filter %q looks like \"<operator id>:<pipeline id>\"; this field expects \"<pipeline id>:<operator id>\"", received), http.StatusBadRequest
+				}
+				_log.Logger.Warn("swapped operator filter corrected", "instance_id", instance.Id, "user_id", userId, "filter", received, "handling", config.SwappedFilterIdHandlingCorrect, "corrected_filter", corrected)
+				instance.Filter = corrected
+				parts = []string{parts[1], parts[0]}
 			}
 		}
 		m["FILTER_QUERY"] += "pipeline_id==\"" + parts[0] + "\"and.operator_id==\"" + parts[1] + "\""
@@ -336,6 +353,23 @@ func (this *Controller) getEnv(instance *model.Instance, token string, userId st
 	m["DEBUG"] = "true"
 
 	return m, nil, http.StatusOK
+}
+
+// isSwappedOperatorFilter reports whether parts, given as "<pipeline id>:<operator id>", are an operator
+// output in the opposite order: parts[1] is a pipeline the caller can read and it has an operator parts[0].
+// The check only diagnoses a request that already failed, so a failing lookup counts as not swapped
+// and the request keeps its original answer.
+func (this *Controller) isSwappedOperatorFilter(parts []string, token string, userId string) bool {
+	// An empty part names no pipeline or operator, so there is nothing to probe.
+	if parts[0] == "" || parts[1] == "" {
+		return false
+	}
+	pipeline, found, err := this.verifier.GetPipeline(parts[1], token, userId, &this.config)
+	if err != nil {
+		_log.Logger.Warn("can't check operator filter for swapped ids", "filter", parts[0]+":"+parts[1], attributes.ErrorKey, err)
+		return false
+	}
+	return found && pipeline.HasOperator(parts[0])
 }
 
 func refreshConsumerGroupId(instance model.Instance, env map[string]string) error {

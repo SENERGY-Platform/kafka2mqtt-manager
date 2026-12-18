@@ -28,6 +28,11 @@ import (
 
 var LogEnvConfig = true
 
+const (
+	SwappedFilterIdHandlingReject  = "reject"
+	SwappedFilterIdHandlingCorrect = "correct"
+)
+
 type Config struct {
 	ApiPort                   string `json:"api_port"`
 	KafkaBootstrap            string `json:"kafka_bootstrap"`
@@ -58,6 +63,11 @@ type Config struct {
 	StartupEnsureDeployed     bool   `json:"startup_ensure_deployed"`
 	PermissionsV2Url          string `json:"permissions_v2_url"`
 
+	//SwappedFilterIdHandling decides what happens to an operatorId filter given as "<operator id>:<pipeline id>":
+	//"reject" (default, also when empty) answers 400, "correct" swaps the parts back and stores the corrected filter.
+	//Only checked when VerifyInput is set, for created and updated instances; see controller.getEnv.
+	SwappedFilterIdHandling string `json:"swapped_filter_id_handling"`
+
 	//WaitForClusterRouting is waited before the service starts, so that cluster routing and DNS can settle;
 	//a duration string like "5s". Empty or "-" starts at once.
 	WaitForClusterRouting string `json:"wait_for_cluster_routing"`
@@ -76,12 +86,22 @@ func Load(location string) (config Config, err error) {
 		MongoUrl:        "mongodb://localhost:27017",
 		MongoAuthSource: "admin",
 		MongoDatabase:   "kafka2mqtt_manager",
+
+		SwappedFilterIdHandling: SwappedFilterIdHandlingReject,
 	}
 	err = json.NewDecoder(file).Decode(&config)
 	if err != nil {
 		return config, err
 	}
 	handleEnvironmentVars(&config)
+	if config.SwappedFilterIdHandling == "" {
+		config.SwappedFilterIdHandling = SwappedFilterIdHandlingReject
+	}
+	switch config.SwappedFilterIdHandling {
+	case SwappedFilterIdHandlingReject, SwappedFilterIdHandlingCorrect:
+	default:
+		return config, fmt.Errorf("unknown swapped_filter_id_handling %q, expected %q or %q", config.SwappedFilterIdHandling, SwappedFilterIdHandlingReject, SwappedFilterIdHandlingCorrect)
+	}
 	return config, nil
 }
 

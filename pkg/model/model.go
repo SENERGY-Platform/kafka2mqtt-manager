@@ -21,7 +21,11 @@ import "time"
 type Instances []Instance
 
 type Instance struct {
-	FilterType          string    `json:"FilterType,omitempty" validate:"required"`
+	FilterType string `json:"FilterType,omitempty" validate:"required"`
+	// Filter selects the messages to forward; its format depends on FilterType:
+	// "deviceId" a device id, "import_id" an import id, and "operatorId" an analytics operator
+	// output as "<pipeline id>:<operator id>". analytics-flow-engine's pipeline request uses the
+	// opposite order, "<operator id>:<pipeline id>", in filterIds.
 	Filter              string    `json:"Filter,omitempty" validate:"required"`
 	Name                string    `json:"Name,omitempty" validate:"required"`
 	EntityName          string    `json:"EntityName,omitempty" validate:"required"`

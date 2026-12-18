@@ -216,6 +216,46 @@ func TestConfigFormattingMasksMqttPwAndRancherSecretKey(t *testing.T) {
 	}
 }
 
+func TestLoad_SwappedFilterIdHandlingDefaultsToReject(t *testing.T) {
+	t.Setenv("SWAPPED_FILTER_ID_HANDLING", "")
+	for _, location := range []string{"../../config.json", writeConfig(t, `{}`), writeConfig(t, `{"swapped_filter_id_handling": ""}`)} {
+		cfg, err := Load(location)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.SwappedFilterIdHandling != SwappedFilterIdHandlingReject {
+			t.Errorf("%s: swapped_filter_id_handling = %q, want reject", location, cfg.SwappedFilterIdHandling)
+		}
+	}
+}
+
+func TestLoad_SwappedFilterIdHandlingFromEnv(t *testing.T) {
+	t.Setenv("SWAPPED_FILTER_ID_HANDLING", "correct")
+	var cfg Config
+	captureStdout(t, func() {
+		var err error
+		if cfg, err = Load(writeConfig(t, `{"swapped_filter_id_handling": "reject"}`)); err != nil {
+			t.Error(err)
+		}
+	})
+	if cfg.SwappedFilterIdHandling != SwappedFilterIdHandlingCorrect {
+		t.Errorf("swapped_filter_id_handling = %q, want correct", cfg.SwappedFilterIdHandling)
+	}
+}
+
+func TestLoad_SwappedFilterIdHandlingRejectsUnknownValue(t *testing.T) {
+	t.Setenv("SWAPPED_FILTER_ID_HANDLING", "")
+	if _, err := Load(writeConfig(t, `{"swapped_filter_id_handling": "swap"}`)); err == nil || !strings.Contains(err.Error(), `unknown swapped_filter_id_handling "swap"`) {
+		t.Errorf("file value: err = %v, want unknown swapped_filter_id_handling", err)
+	}
+	t.Setenv("SWAPPED_FILTER_ID_HANDLING", "Correct")
+	captureStdout(t, func() {
+		if _, err := Load(writeConfig(t, `{}`)); err == nil {
+			t.Error("env value: err = nil, want unknown swapped_filter_id_handling")
+		}
+	})
+}
+
 func captureStdout(t *testing.T, f func()) string {
 	t.Helper()
 	r, w, err := os.Pipe()
